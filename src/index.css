@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --font-editorial: "Instrument Serif", Georgia, serif;
+  --font-display: "Syne", "Plus Jakarta Sans", sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  --color-obsidian: #110F0D;
+  --color-charcoal: #1A1613;
+  --color-stone-warm: #2A241E;
+  --color-limestone: #F4EDE2;
+  --color-sand: #D8CBB8;
+  --color-terracotta: #D1603D;
+  --color-terracotta-soft: #E07D5C;
+  --color-mediterranean: #2B7E9E;
+  --color-mediterranean-light: #62B4D4;
+  --color-sun-gold: #DFA64A;
+}
+
+@layer base {
+  :root {
+    --font-editorial: "Instrument Serif", Georgia, serif;
+    --font-display: "Syne", "Plus Jakarta Sans", sans-serif;
+    --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #110F0D;
+    color: #F4EDE2;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Warm editorial surface — avoids generic bluish glassmorphism */
+.surface-warm {
+  background: rgba(17, 15, 13, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(244, 237, 226, 0.12);
+}
+
+.surface-warm-subtle {
+  background: rgba(20, 17, 14, 0.56);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(244, 237, 226, 0.1);
+}
+
+/* Subtle architectural film grain texture */
+.editorial-grain {
+  background-image: radial-gradient(rgba(244, 237, 226, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+@keyframes kenburns-slow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.08) translate3d(-1.2%, -0.6%, 0);
+  }
+}
+
+.animate-kenburns-slow {
+  animation: kenburns-slow 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Custom warm scrollbar for teleprompter drawer */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(26, 22, 19, 0.5);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(216, 203, 184, 0.25);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(216, 203, 184, 0.45);
+}
