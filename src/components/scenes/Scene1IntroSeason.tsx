@@ -18,7 +18,7 @@ const SLATS = 8;
 
 const MORPH_CAPTIONS = [
   { kicker: 'Best Time to Visit', title: 'May & September', location: 'Mediterranean Coast' },
-  { kicker: 'Warm & Sunny Skies', title: 'Warm & Sunny', location: 'Sagrada Família · Eixample' },
+  { kicker: 'Warm & Sunny Skies', title: 'Warm & Sunny', location: 'Sagrada Familia' },
   { kicker: 'Golden Evenings', title: 'Low Crowds', location: 'Barcelona Skyline' },
 ];
 

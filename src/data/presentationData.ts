@@ -72,10 +72,10 @@ export const SCENE_SCRIPTS: SceneScriptData[] = [
       "Barcelona has excellent locations and services. It has a big international airport near the city center. Downtown, you have hotels, restaurants, banks, and ATMs on almost every street. There are also pharmacies and hospitals next to the main avenues, just in case you have a headache or stomachache. Plus, the city has a fast metro, so you don't have any trouble getting around.",
     cues: [
       'Card 1: El Prat International Airport (near city center)',
-      'Card 2: Fast Metro (easy getting around)',
-      'Card 3: Downtown Hotels & Restaurants',
-      'Card 4: Banks & ATMs (every street)',
-      'Card 5: Pharmacies & Hospitals (main avenues)',
+      'Card 2: Downtown Hotels & Restaurants',
+      'Card 3: Banks & ATMs (every street)',
+      'Card 4: Pharmacies & Hospitals (main avenues)',
+      'Card 5: Fast Metro (easy getting around)',
     ],
   },
   {
@@ -124,10 +124,10 @@ export const SCENE_SCRIPTS: SceneScriptData[] = [
 
 export const SCENE2_LOCATIONS = [
   { label: 'International Airport', tag: 'El Prat · Near Center', icon: 'plane' as const },
-  { label: 'Fast Metro', tag: 'Easy Transit', icon: 'train' as const },
-  { label: 'Hotels & Dining', tag: 'Downtown', icon: 'hotel' as const },
+  { label: 'Hotels & Restaurants', tag: 'Downtown', icon: 'hotel' as const },
   { label: 'Banks & ATMs', tag: 'Every Street', icon: 'landmark' as const },
   { label: 'Pharmacies & Hospitals', tag: 'Main Avenues', icon: 'cross' as const },
+  { label: 'Fast Metro', tag: 'Easy Transit', icon: 'train' as const },
 ];
 
 export const SCENE3_ACTIVITIES = [
