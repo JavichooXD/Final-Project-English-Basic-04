@@ -17,8 +17,8 @@ const ease = cubicBezier(0.42, 0, 0, 1);
 const SLATS = 8;
 
 const MORPH_CAPTIONS = [
-  { kicker: 'Best Time to Visit', title: 'May & September', location: 'Barceloneta Coast' },
-  { kicker: 'Mediterranean Architecture', title: 'Warm & Sunny', location: 'Casa Batlló · Eixample' },
+  { kicker: 'Best Time to Visit', title: 'May & September', location: 'Mediterranean Coast' },
+  { kicker: 'Warm & Sunny Skies', title: 'Warm & Sunny', location: 'Sagrada Família · Eixample' },
   { kicker: 'Golden Evenings', title: 'Low Crowds', location: 'Barcelona Skyline' },
 ];
 

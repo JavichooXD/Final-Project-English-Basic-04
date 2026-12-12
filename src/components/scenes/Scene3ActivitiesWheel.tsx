@@ -12,14 +12,14 @@ import { useSceneAssets } from '../../hooks/useSceneAssets';
 import { SCENE3_ACTIVITIES } from '../../data/presentationData';
 import type { SceneHandle } from '../../types/scenes';
 
-const CARD_H = 0.4;
-const CARD_MAX_W = 0.36;
-const CARD_RATIO = 1.44;
-const STEP_DEG = 40;
-const DRUM = 2.24;
-const LENS = 2.75;
-const RING_R = 1.24;
-const BOW = 1.65;
+const CARD_H = 0.51;
+const CARD_MAX_W = 0.43;
+const CARD_RATIO = 1.46;
+const STEP_DEG = 42;
+const DRUM = 2.15;
+const LENS = 2.65;
+const RING_R = 0.96;
+const BOW = 1.45;
 const CULL = 1.65;
 const EASE = 0.12;
 
@@ -95,7 +95,7 @@ export const Scene3ActivitiesWheel = forwardRef<SceneHandle, object>((_props, re
     const drumR = cardH * DRUM;
     const ringR = cardH * RING_R;
     const ringScale = count
-      ? clamp((((2 * Math.PI * ringR) / count) * 0.72) / (cardW || 1), 0.2, 0.85)
+      ? clamp((((2 * Math.PI * ringR) / count) * 0.68) / (cardW || 1), 0.18, 0.64)
       : 1;
 
     return {
@@ -132,8 +132,8 @@ export const Scene3ActivitiesWheel = forwardRef<SceneHandle, object>((_props, re
       const m = clamp(t, 0, 1);
       const pos = Math.max(0, t - 1);
 
-      // Slight horizontal offset in drum mode so left editorial title never overlaps the cards
-      const shiftX = m * Math.min(stageSize.w * 0.08, 95);
+      // Keep centered with generous margin from both left title and right index rail
+      const shiftX = m * Math.min(stageSize.w * 0.012, 16);
       if (wheelRef.current) {
         wheelRef.current.style.transform = `translateX(${shiftX}px) translateZ(${-m * drumR}px)`;
       }
@@ -144,6 +144,11 @@ export const Scene3ActivitiesWheel = forwardRef<SceneHandle, object>((_props, re
         const card = cardRefs.current[i];
         if (!card) continue;
 
+        // Emphasize front focused card when in 3D drum mode (larger + crisper, neighbors gently recede)
+        const focus = 1 - clamp(Math.abs(d), 0, 1);
+        const drumScale = lerp(0.84, 1.08, focus);
+        const drumOpacity = Math.abs(d) > CULL ? 0 : lerp(0.52, 1, focus);
+
         card.style.transform = placeCard(
           d * (360 / count),
           drumDeg,
@@ -152,12 +157,12 @@ export const Scene3ActivitiesWheel = forwardRef<SceneHandle, object>((_props, re
           bow,
           m
         );
-        card.style.opacity = m > 0.5 && Math.abs(d) > CULL ? '0' : '1';
-        card.style.zIndex = String(Math.round(100 - Math.abs(d) * 2));
+        card.style.opacity = String(lerp(1, drumOpacity, m));
+        card.style.zIndex = String(Math.round(100 - Math.abs(d) * 10));
 
         const face = card.firstElementChild as HTMLElement | null;
         if (face) {
-          face.style.transform = `scale(${lerp(ringScale, 1, m)})`;
+          face.style.transform = `scale(${lerp(ringScale, drumScale, m)})`;
         }
       }
     };
@@ -261,7 +266,7 @@ export const Scene3ActivitiesWheel = forwardRef<SceneHandle, object>((_props, re
       {/* Subtle Index Rail on Right */}
       <nav
         aria-label="Activities index"
-        className="hidden lg:flex flex-col items-end gap-2.5 absolute right-10 top-1/2 -translate-y-1/2 z-30"
+        className="hidden lg:flex flex-col items-end gap-2.5 absolute right-7 top-1/2 -translate-y-1/2 z-30"
       >
         {items.map((item, idx) => {
           const isCurrent = step === idx + 1;

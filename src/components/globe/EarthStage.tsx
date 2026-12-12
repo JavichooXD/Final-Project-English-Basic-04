@@ -1,6 +1,6 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ArrowRight, Settings2, X, Check, Globe2, Sparkles } from 'lucide-react';
+import { ArrowRight, X, Check, Sparkles } from 'lucide-react';
 import { usePresentation } from '../../context/PresentationContext';
 import { COURSE_META } from '../../data/presentationData';
 import { ThreeEarth } from './ThreeEarth';
@@ -23,6 +23,19 @@ export const EarthStage: React.FC = () => {
 
   const isFlyingIn = presentationPhase === 'flying-in';
   const useCesium = globeEngine === 'cesium' && Boolean(cesiumToken);
+
+  // Secret shortcut Shift+G opens globe engine settings without cluttering the presentation UI
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.shiftKey && (e.key === 'G' || e.key === 'g')) {
+        e.preventDefault();
+        setTokenInput(cesiumToken);
+        setShowConfig((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [cesiumToken]);
 
   const handleFallback = useCallback(
     (reason: string) => {
@@ -62,19 +75,19 @@ export const EarthStage: React.FC = () => {
         }}
       />
 
-      {/* Atmospheric warm fade during dive-in transition (timed to let Google 3D Barcelona shine!) */}
+      {/* Atmospheric warm fade during dive-in transition */}
       <motion.div
         className="pointer-events-none absolute inset-0 z-30 bg-[#110F0D]"
         initial={{ opacity: 0 }}
         animate={{ opacity: isFlyingIn ? 1 : 0 }}
         transition={{
-          duration: 0.75,
-          delay: isFlyingIn ? (useCesium ? 4.0 : 1.85) : 0,
+          duration: 0.72,
+          delay: isFlyingIn ? (useCesium ? 2.65 : 1.85) : 0,
           ease: [0.22, 1, 0.36, 1],
         }}
       />
 
-      {/* Top Editorial Bar */}
+      {/* Top Editorial Bar (completely clean — engine settings moved to Shift+G) */}
       <motion.header
         className="absolute top-0 inset-x-0 z-20 px-8 md:px-14 pt-8 flex items-center justify-between"
         animate={{ opacity: isFlyingIn ? 0 : 1, y: isFlyingIn ? -12 : 0 }}
@@ -86,23 +99,6 @@ export const EarthStage: React.FC = () => {
           <span className="text-[#D8CBB8]/35">·</span>
           <span className="text-[#F4EDE2]/85">Final Project</span>
         </div>
-
-        {/* Subtle Engine Switcher / Cesium Token Config */}
-        <button
-          type="button"
-          onClick={() => {
-            setTokenInput(cesiumToken);
-            setShowConfig(true);
-          }}
-          title="3D Globe Engine Settings (Google Photorealistic 3D Tiles / NASA Globe)"
-          className="surface-warm-subtle rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] tracking-wider text-[#D8CBB8]/75 hover:text-[#F4EDE2] transition-colors cursor-pointer"
-        >
-          <Globe2 className="w-3.5 h-3.5 text-[#DFA64A]" />
-          <span className="hidden sm:inline">
-            {useCesium ? 'Google 3D Tiles' : 'NASA 3D Globe'}
-          </span>
-          <Settings2 className="w-3 h-3 opacity-70" />
-        </button>
       </motion.header>
 
       {/* Bottom Editorial Title & CTA */}

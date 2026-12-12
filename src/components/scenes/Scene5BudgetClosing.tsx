@@ -1,27 +1,61 @@
-import { useState, forwardRef, useImperativeHandle } from 'react';
+import { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Plane, Building2, UtensilsCrossed, Coins, Sparkles } from 'lucide-react';
+import { Plane, Building2, UtensilsCrossed, Coins, Sparkles, X, Maximize2 } from 'lucide-react';
 import { useSceneAssets } from '../../hooks/useSceneAssets';
 import { COURSE_META, SCENE5_BUDGET } from '../../data/presentationData';
 import type { SceneHandle } from '../../types/scenes';
 
+interface ModalMedia {
+  type: 'image' | 'video';
+  src: string;
+  poster?: string;
+  title: string;
+  amount: string;
+  meta: string;
+}
+
 export const Scene5BudgetClosing = forwardRef<SceneHandle, object>((_props, ref) => {
-  const assets = useSceneAssets('05-budget-closing', 5);
-  // Step 0: Budget Bento breakdown (Flights $1,000 · Hotels $400 · Food & Metro $350)
+  const assets = useSceneAssets('05-budget-closing', 6);
+  // Step 0: Budget Bento breakdown (Flights video $1,000 · Hotels $400 · Food & Metro $350)
   // Step 1: Spotlight Total ~$1,750 USD + Carry Cash (€) for small shops
   // Step 2: Fullscreen Cinematic Closing ("Thank you for your attention!")
   const [step, setStep] = useState<0 | 1 | 2>(0);
+  const [modalItem, setModalItem] = useState<ModalMedia | null>(null);
 
-  const flightsImg = assets[0]?.src ?? '';
-  const hotelImg = assets[1]?.src ?? '';
-  const tapasImg = assets[2]?.src ?? '';
-  const euroImg = assets[3]?.src ?? '';
-  const closingImg = assets[4]?.src ?? '';
+  const findAsset = (prefix: string, wantVideo?: boolean) =>
+    assets.find(
+      (a) =>
+        a.name.startsWith(prefix) &&
+        (wantVideo === undefined ? true : a.isVideo === wantVideo)
+    )?.src ?? '';
+
+  const flightsVideo = findAsset('01-flights', true);
+  const flightsPoster = findAsset('01-flights', false);
+  const hotelImg = findAsset('02-boutique-hotel');
+  const tapasImg = findAsset('03-tapas');
+  const euroImg = findAsset('04-euro');
+  const closingImg = findAsset('05-barcelona-twilight');
+
+  // Close expanded lightbox on Escape
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && modalItem) {
+        e.preventDefault();
+        setModalItem(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modalItem]);
 
   useImperativeHandle(
     ref,
     () => ({
       next: () => {
+        if (modalItem) {
+          setModalItem(null);
+          return true;
+        }
         if (step < 2) {
           setStep((prev) => (prev + 1) as 0 | 1 | 2);
           return true;
@@ -29,6 +63,10 @@ export const Scene5BudgetClosing = forwardRef<SceneHandle, object>((_props, ref)
         return false;
       },
       prev: () => {
+        if (modalItem) {
+          setModalItem(null);
+          return true;
+        }
         if (step > 0) {
           setStep((prev) => (prev - 1) as 0 | 1 | 2);
           return true;
@@ -36,7 +74,7 @@ export const Scene5BudgetClosing = forwardRef<SceneHandle, object>((_props, ref)
         return false;
       },
     }),
-    [step]
+    [step, modalItem]
   );
 
   const highlightTotals = step === 1;
@@ -72,7 +110,7 @@ export const Scene5BudgetClosing = forwardRef<SceneHandle, object>((_props, ref)
         </div>
       </header>
 
-      {/* Editorial Bento Grid (Steps 0 and 1) */}
+      {/* Editorial Bento Grid (Steps 0 and 1) — Click any media tile to expand in modal */}
       <motion.div
         className={`relative z-10 flex-1 mt-6 max-w-7xl w-full mx-auto grid grid-cols-1 md:grid-cols-12 grid-rows-6 gap-4 transition-all duration-700 ${
           step === 2 ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
@@ -84,32 +122,55 @@ export const Scene5BudgetClosing = forwardRef<SceneHandle, object>((_props, ref)
           visible: { opacity: 1, transition: { staggerChildren: 0.08 } },
         }}
       >
-        {/* 1. FLIGHTS — $1,000 (Large left feature card) */}
+        {/* 1. FLIGHTS — $1,000 (Live 1080p Sunset Airplane Window Video Loop) */}
         <motion.div
           variants={{
             hidden: { opacity: 0, y: 24 },
             visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
           }}
-          className={`relative md:col-span-5 md:row-span-6 row-span-2 overflow-hidden rounded-2xl border bg-[#1A1613] transition-all duration-500 ${
+          whileHover={{ scale: 1.01 }}
+          onClick={() =>
+            setModalItem({
+              type: flightsVideo ? 'video' : 'image',
+              src: flightsVideo || flightsPoster,
+              poster: flightsPoster,
+              title: SCENE5_BUDGET.flights.label,
+              amount: SCENE5_BUDGET.flights.amount,
+              meta: SCENE5_BUDGET.flights.meta,
+            })
+          }
+          className={`group relative md:col-span-5 md:row-span-6 row-span-2 overflow-hidden rounded-2xl border bg-[#1A1613] cursor-pointer transition-all duration-500 ${
             highlightTotals
               ? 'border-[#F4EDE2]/10 opacity-70'
-              : 'border-[#F4EDE2]/16 shadow-2xl shadow-black/60'
+              : 'border-[#F4EDE2]/16 shadow-2xl shadow-black/60 hover:border-[#DFA64A]/50'
           }`}
         >
-          <img
-            src={flightsImg}
-            alt="Flights Peru to Barcelona"
-            className="absolute inset-0 w-full h-full object-cover"
-          />
+          {flightsVideo ? (
+            <video
+              src={flightsVideo}
+              poster={flightsPoster}
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+          ) : (
+            <img
+              src={flightsPoster}
+              alt="Flights Peru to Barcelona"
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+          )}
           <div
             className="absolute inset-0"
             style={{
               background:
-                'linear-gradient(to top, rgba(17,15,13,0.92) 0%, rgba(17,15,13,0.42) 50%, rgba(17,15,13,0.18) 100%)',
+                'linear-gradient(to top, rgba(17,15,13,0.9) 0%, rgba(17,15,13,0.34) 48%, rgba(17,15,13,0.16) 100%)',
             }}
           />
           <div className="relative z-10 h-full p-6 md:p-8 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="w-10 h-10 rounded-xl surface-warm flex items-center justify-center text-[#DFA64A]">
                 <Plane className="w-4 h-4" />
               </span>
@@ -117,13 +178,18 @@ export const Scene5BudgetClosing = forwardRef<SceneHandle, object>((_props, ref)
                 {SCENE5_BUDGET.flights.meta}
               </span>
             </div>
-            <div>
-              <div className="text-xs uppercase tracking-[0.22em] text-[#D8CBB8]/80 mb-1">
-                {SCENE5_BUDGET.flights.label}
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <div className="text-xs uppercase tracking-[0.22em] text-[#D8CBB8]/85 mb-1">
+                  {SCENE5_BUDGET.flights.label}
+                </div>
+                <div className="font-editorial text-[clamp(52px,6vw,84px)] leading-none tabular-nums text-[#F4EDE2]">
+                  {SCENE5_BUDGET.flights.amount}
+                </div>
               </div>
-              <div className="font-editorial text-[clamp(52px,6vw,84px)] leading-none tabular-nums text-[#F4EDE2]">
-                {SCENE5_BUDGET.flights.amount}
-              </div>
+              <span className="p-2 rounded-full surface-warm-subtle text-[#D8CBB8] opacity-0 group-hover:opacity-100 transition-opacity">
+                <Maximize2 className="w-3.5 h-3.5" />
+              </span>
             </div>
           </div>
         </motion.div>
@@ -134,16 +200,26 @@ export const Scene5BudgetClosing = forwardRef<SceneHandle, object>((_props, ref)
             hidden: { opacity: 0, y: 24 },
             visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
           }}
-          className={`relative md:col-span-4 md:row-span-3 row-span-1 overflow-hidden rounded-2xl border bg-[#1A1613] transition-all duration-500 ${
+          whileHover={{ scale: 1.015 }}
+          onClick={() =>
+            setModalItem({
+              type: 'image',
+              src: hotelImg,
+              title: SCENE5_BUDGET.hotels.label,
+              amount: SCENE5_BUDGET.hotels.amount,
+              meta: SCENE5_BUDGET.hotels.meta,
+            })
+          }
+          className={`group relative md:col-span-4 md:row-span-3 row-span-1 overflow-hidden rounded-2xl border bg-[#1A1613] cursor-pointer transition-all duration-500 ${
             highlightTotals
               ? 'border-[#F4EDE2]/10 opacity-70'
-              : 'border-[#F4EDE2]/16 shadow-2xl shadow-black/60'
+              : 'border-[#F4EDE2]/16 shadow-2xl shadow-black/60 hover:border-[#62B4D4]/50'
           }`}
         >
           <img
             src={hotelImg}
             alt="Barcelona Hotel"
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
           <div
             className="absolute inset-0"
@@ -153,7 +229,7 @@ export const Scene5BudgetClosing = forwardRef<SceneHandle, object>((_props, ref)
             }}
           />
           <div className="relative z-10 h-full p-5 md:p-6 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="w-9 h-9 rounded-xl surface-warm flex items-center justify-center text-[#62B4D4]">
                 <Building2 className="w-4 h-4" />
               </span>
@@ -161,13 +237,18 @@ export const Scene5BudgetClosing = forwardRef<SceneHandle, object>((_props, ref)
                 {SCENE5_BUDGET.hotels.meta}
               </span>
             </div>
-            <div>
-              <div className="text-xs uppercase tracking-[0.2em] text-[#D8CBB8]/80">
-                {SCENE5_BUDGET.hotels.label}
+            <div className="flex items-end justify-between gap-2">
+              <div>
+                <div className="text-xs uppercase tracking-[0.2em] text-[#D8CBB8]/80">
+                  {SCENE5_BUDGET.hotels.label}
+                </div>
+                <div className="font-editorial text-4xl sm:text-5xl leading-none tabular-nums text-[#F4EDE2] mt-1">
+                  {SCENE5_BUDGET.hotels.amount}
+                </div>
               </div>
-              <div className="font-editorial text-4xl sm:text-5xl leading-none tabular-nums text-[#F4EDE2] mt-1">
-                {SCENE5_BUDGET.hotels.amount}
-              </div>
+              <span className="p-2 rounded-full surface-warm-subtle text-[#D8CBB8] opacity-0 group-hover:opacity-100 transition-opacity">
+                <Maximize2 className="w-3.5 h-3.5" />
+              </span>
             </div>
           </div>
         </motion.div>
@@ -178,11 +259,7 @@ export const Scene5BudgetClosing = forwardRef<SceneHandle, object>((_props, ref)
             hidden: { opacity: 0, y: 24 },
             visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
           }}
-          animate={
-            highlightTotals
-              ? { scale: 1.03, y: -2 }
-              : { scale: 1, y: 0 }
-          }
+          animate={highlightTotals ? { scale: 1.03, y: -2 } : { scale: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 220, damping: 22 }}
           className={`relative md:col-span-3 md:row-span-3 row-span-1 overflow-hidden rounded-2xl border p-6 flex flex-col justify-between transition-all duration-500 ${
             highlightTotals
@@ -214,16 +291,26 @@ export const Scene5BudgetClosing = forwardRef<SceneHandle, object>((_props, ref)
             hidden: { opacity: 0, y: 24 },
             visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
           }}
-          className={`relative md:col-span-4 md:row-span-3 row-span-1 overflow-hidden rounded-2xl border bg-[#1A1613] transition-all duration-500 ${
+          whileHover={{ scale: 1.015 }}
+          onClick={() =>
+            setModalItem({
+              type: 'image',
+              src: tapasImg,
+              title: SCENE5_BUDGET.foodMetro.label,
+              amount: SCENE5_BUDGET.foodMetro.amount,
+              meta: SCENE5_BUDGET.foodMetro.meta,
+            })
+          }
+          className={`group relative md:col-span-4 md:row-span-3 row-span-1 overflow-hidden rounded-2xl border bg-[#1A1613] cursor-pointer transition-all duration-500 ${
             highlightTotals
               ? 'border-[#F4EDE2]/10 opacity-70'
-              : 'border-[#F4EDE2]/16 shadow-2xl shadow-black/60'
+              : 'border-[#F4EDE2]/16 shadow-2xl shadow-black/60 hover:border-[#E07D5C]/50'
           }`}
         >
           <img
             src={tapasImg}
             alt="Barcelona Food and Metro"
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
           <div
             className="absolute inset-0"
@@ -233,7 +320,7 @@ export const Scene5BudgetClosing = forwardRef<SceneHandle, object>((_props, ref)
             }}
           />
           <div className="relative z-10 h-full p-5 md:p-6 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="w-9 h-9 rounded-xl surface-warm flex items-center justify-center text-[#E07D5C]">
                 <UtensilsCrossed className="w-4 h-4" />
               </span>
@@ -241,13 +328,18 @@ export const Scene5BudgetClosing = forwardRef<SceneHandle, object>((_props, ref)
                 {SCENE5_BUDGET.foodMetro.meta}
               </span>
             </div>
-            <div>
-              <div className="text-xs uppercase tracking-[0.2em] text-[#D8CBB8]/80">
-                {SCENE5_BUDGET.foodMetro.label}
+            <div className="flex items-end justify-between gap-2">
+              <div>
+                <div className="text-xs uppercase tracking-[0.2em] text-[#D8CBB8]/80">
+                  {SCENE5_BUDGET.foodMetro.label}
+                </div>
+                <div className="font-editorial text-4xl sm:text-5xl leading-none tabular-nums text-[#F4EDE2] mt-1">
+                  {SCENE5_BUDGET.foodMetro.amount}
+                </div>
               </div>
-              <div className="font-editorial text-4xl sm:text-5xl leading-none tabular-nums text-[#F4EDE2] mt-1">
-                {SCENE5_BUDGET.foodMetro.amount}
-              </div>
+              <span className="p-2 rounded-full surface-warm-subtle text-[#D8CBB8] opacity-0 group-hover:opacity-100 transition-opacity">
+                <Maximize2 className="w-3.5 h-3.5" />
+              </span>
             </div>
           </div>
         </motion.div>
@@ -258,22 +350,28 @@ export const Scene5BudgetClosing = forwardRef<SceneHandle, object>((_props, ref)
             hidden: { opacity: 0, y: 24 },
             visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
           }}
-          animate={
-            highlightTotals
-              ? { scale: 1.03, y: -2 }
-              : { scale: 1, y: 0 }
-          }
+          animate={highlightTotals ? { scale: 1.03, y: -2 } : { scale: 1, y: 0 }}
+          whileHover={{ scale: highlightTotals ? 1.045 : 1.02 }}
           transition={{ type: 'spring', stiffness: 220, damping: 22 }}
-          className={`relative md:col-span-3 md:row-span-3 row-span-1 overflow-hidden rounded-2xl border bg-[#1A1613] transition-all duration-500 ${
+          onClick={() =>
+            setModalItem({
+              type: 'image',
+              src: euroImg,
+              title: SCENE5_BUDGET.cashTip.label,
+              amount: `${SCENE5_BUDGET.cashTip.symbol} Euros`,
+              meta: SCENE5_BUDGET.cashTip.meta,
+            })
+          }
+          className={`group relative md:col-span-3 md:row-span-3 row-span-1 overflow-hidden rounded-2xl border bg-[#1A1613] cursor-pointer transition-all duration-500 ${
             highlightTotals
               ? 'border-[#DFA64A] shadow-2xl shadow-[#DFA64A]/25'
-              : 'border-[#F4EDE2]/14 opacity-80'
+              : 'border-[#F4EDE2]/14 opacity-85 hover:opacity-100 hover:border-[#DFA64A]/50'
           }`}
         >
           <img
             src={euroImg}
             alt="Euro Cash"
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
           <div
             className="absolute inset-0"
@@ -283,7 +381,7 @@ export const Scene5BudgetClosing = forwardRef<SceneHandle, object>((_props, ref)
             }}
           />
           <div className="relative z-10 h-full p-5 md:p-6 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="w-9 h-9 rounded-xl surface-warm flex items-center justify-center text-[#DFA64A]">
                 <Coins className="w-4 h-4" />
               </span>
@@ -291,17 +389,89 @@ export const Scene5BudgetClosing = forwardRef<SceneHandle, object>((_props, ref)
                 {SCENE5_BUDGET.cashTip.meta}
               </span>
             </div>
-            <div>
-              <div className="font-editorial italic text-4xl text-[#DFA64A] leading-none">
-                {SCENE5_BUDGET.cashTip.symbol} Euros
+            <div className="flex items-end justify-between gap-2">
+              <div>
+                <div className="font-editorial italic text-4xl text-[#DFA64A] leading-none">
+                  {SCENE5_BUDGET.cashTip.symbol} Euros
+                </div>
+                <div className="text-xs uppercase tracking-[0.2em] text-[#F4EDE2]/90 mt-1.5">
+                  {SCENE5_BUDGET.cashTip.label}
+                </div>
               </div>
-              <div className="text-xs uppercase tracking-[0.2em] text-[#F4EDE2]/90 mt-1.5">
-                {SCENE5_BUDGET.cashTip.label}
-              </div>
+              <span className="p-2 rounded-full surface-warm-subtle text-[#D8CBB8] opacity-0 group-hover:opacity-100 transition-opacity">
+                <Maximize2 className="w-3.5 h-3.5" />
+              </span>
             </div>
           </div>
         </motion.div>
       </motion.div>
+
+      {/* Lightbox Modal when clicking any Bento media card */}
+      <AnimatePresence>
+        {modalItem && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            onClick={() => setModalItem(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-6 sm:p-10 bg-[#0B0908]/90 backdrop-blur-lg"
+          >
+            <motion.div
+              initial={{ scale: 0.92, y: 18, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.94, y: 14, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-5xl w-full max-h-[86vh] rounded-3xl overflow-hidden bg-[#14110F] border border-[#F4EDE2]/18 shadow-2xl shadow-black/90 flex flex-col"
+            >
+              <div className="relative flex-1 min-h-0 bg-black flex items-center justify-center">
+                {modalItem.type === 'video' ? (
+                  <video
+                    src={modalItem.src}
+                    poster={modalItem.poster}
+                    autoPlay
+                    loop
+                    muted
+                    controls
+                    playsInline
+                    className="w-full h-full max-h-[72vh] object-contain"
+                  />
+                ) : (
+                  <img
+                    src={modalItem.src}
+                    alt={modalItem.title}
+                    className="w-full h-full max-h-[72vh] object-contain"
+                  />
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setModalItem(null)}
+                  aria-label="Close preview"
+                  className="absolute top-4 right-4 p-2.5 rounded-full surface-warm text-[#F4EDE2] hover:bg-[#D1603D] transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="px-6 py-4 flex items-center justify-between gap-4 border-t border-[#F4EDE2]/10 bg-[#14110F]">
+                <div>
+                  <div className="text-[10px] uppercase tracking-[0.22em] text-[#DFA64A]">
+                    {modalItem.meta}
+                  </div>
+                  <div className="font-editorial text-2xl sm:text-3xl text-[#F4EDE2] leading-tight">
+                    {modalItem.title}
+                  </div>
+                </div>
+                <div className="font-editorial text-3xl sm:text-4xl text-[#DFA64A] tabular-nums">
+                  {modalItem.amount}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Step 2: Fullscreen Cinematic Closing over Barcelona Twilight */}
       <AnimatePresence>

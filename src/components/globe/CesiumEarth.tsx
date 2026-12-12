@@ -56,6 +56,7 @@ export const CesiumEarth: React.FC<CesiumEarthProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<any>(null);
+  const tilesetRef = useRef<any>(null);
   const flyStartedRef = useRef(false);
 
   useEffect(() => {
@@ -70,6 +71,10 @@ export const CesiumEarth: React.FC<CesiumEarthProps> = ({
 
         Cesium.Ion.defaultAccessToken = token;
 
+        // Offscreen hidden container keeps screen-share viewport completely clean
+        const hiddenCreditEl = document.createElement('div');
+        hiddenCreditEl.style.display = 'none';
+
         viewer = new Cesium.Viewer(containerRef.current, {
           globe: false,
           geocoder: false,
@@ -82,33 +87,41 @@ export const CesiumEarth: React.FC<CesiumEarthProps> = ({
           fullscreenButton: false,
           infoBox: false,
           selectionIndicator: false,
+          creditContainer: hiddenCreditEl,
+          msaaSamples: 2,
           requestRenderMode: false,
         });
         viewerRef.current = viewer;
 
-        // Clean credit container placement (kept minimal)
-        if (viewer.creditDisplay?.container) {
-          viewer.creditDisplay.container.style.opacity = '0.35';
-          viewer.creditDisplay.container.style.fontSize = '9px';
-        }
+        // Cap internal render scale so HiDPI laptops keep buttery 60fps during 3D flight
+        viewer.resolutionScale = Math.min(window.devicePixelRatio || 1, 1.35);
 
         viewer.scene.skyAtmosphere = new Cesium.SkyAtmosphere();
         viewer.scene.fog.enabled = true;
+        viewer.scene.fog.density = 0.00012;
 
         // Load Google Photorealistic 3D Tiles directly from Cesium ion Asset ID 2275207
-        const tileset = await Cesium.Cesium3DTileset.fromIonAssetId(2275207);
+        // Configured with LOD skipping & dynamic SSE for ultra-smooth flight without frame hitches
+        const tileset = await Cesium.Cesium3DTileset.fromIonAssetId(2275207, {
+          maximumScreenSpaceError: 18,
+          dynamicScreenSpaceError: true,
+          dynamicScreenSpaceErrorDensity: 0.00278,
+          dynamicScreenSpaceErrorFactor: 18,
+          skipLevelOfDetail: true,
+          baseScreenSpaceError: 1024,
+          skipScreenSpaceErrorFactor: 16,
+          skipLevels: 2,
+          cullRequestsWhileMoving: true,
+          cullRequestsWhileMovingMultiplier: 60,
+          foveatedScreenSpaceError: true,
+          preloadFlightDestinations: true,
+          preferLeaves: false,
+          cacheBytes: 512 * 1024 * 1024,
+        });
 
         if (cancelled) return;
+        tilesetRef.current = tileset;
         viewer.scene.primitives.add(tileset);
-
-        // Keep credits compliant with Google Maps Platform terms but visually subtle
-        if (viewer.creditDisplay?.container) {
-          viewer.creditDisplay.container.style.opacity = '0.45';
-          viewer.creditDisplay.container.style.fontSize = '10px';
-          viewer.creditDisplay.container.style.bottom = '4px';
-          viewer.creditDisplay.container.style.left = '50%';
-          viewer.creditDisplay.container.style.transform = 'translateX(-50%)';
-        }
 
         const { LIMA, BARCELONA } = PRESENTATION_CONFIG.COORDS;
 
@@ -203,10 +216,11 @@ export const CesiumEarth: React.FC<CesiumEarthProps> = ({
         viewer.destroy();
       }
       viewerRef.current = null;
+      tilesetRef.current = null;
     };
   }, [token, onFallbackToThree]);
 
-  // Cinematic dive into photorealistic 3D Barcelona (Sagrada Familia & Eixample)
+  // Smooth high-FPS dive from orbit into panoramic 3D Barcelona (avoids street-level mesh stutter)
   useEffect(() => {
     if (!isFlyingIn || flyStartedRef.current || !viewerRef.current || !window.Cesium) return;
     flyStartedRef.current = true;
@@ -215,22 +229,31 @@ export const CesiumEarth: React.FC<CesiumEarthProps> = ({
     const viewer = viewerRef.current;
     const { SAGRADA_FAMILIA } = PRESENTATION_CONFIG.COORDS;
 
+    // Slightly relax SSE during rapid descent so GPU never stalls decoding micro-meshes
+    if (tilesetRef.current) {
+      tilesetRef.current.maximumScreenSpaceError = 28;
+    }
+
     viewer.camera.flyTo({
       destination: Cesium.Cartesian3.fromDegrees(
-        SAGRADA_FAMILIA.lng - 0.005,
-        SAGRADA_FAMILIA.lat - 0.01,
-        980
+        SAGRADA_FAMILIA.lng - 0.012,
+        SAGRADA_FAMILIA.lat - 0.024,
+        3600
       ),
       orientation: {
-        heading: Cesium.Math.toRadians(22),
-        pitch: Cesium.Math.toRadians(-32),
+        heading: Cesium.Math.toRadians(20),
+        pitch: Cesium.Math.toRadians(-40),
         roll: 0,
       },
-      duration: 3.6,
+      duration: 2.9,
+      easingFunction: Cesium.EasingFunction.QUADRATIC_IN_OUT,
       complete: () => {
+        if (tilesetRef.current) {
+          tilesetRef.current.maximumScreenSpaceError = 16;
+        }
         window.setTimeout(() => {
           onFlyInComplete();
-        }, 1100);
+        }, 450);
       },
     });
   }, [isFlyingIn, onFlyInComplete]);

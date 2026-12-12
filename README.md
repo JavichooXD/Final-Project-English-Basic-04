@@ -16,6 +16,7 @@
 | `T` | Toggle private Teleprompter drawer (verbatim oral script, closed by default) |
 | `H` | Hide / show minimal floating HUD |
 | `F` | Toggle fullscreen mode |
+| `Shift + G` | Hidden settings modal (switch Cesium Google 3D Tiles / NASA 3D Globe) |
 
 ---
 
@@ -28,7 +29,7 @@
 - **Scene 02 · Locations & Services *(Rosberg)*** — `HorizontalDepthFade` stepping through El Prat Airport, Fast Metro, Downtown Hotels & Dining, Banks & ATMs, and Pharmacies & Hospitals.
 - **Scene 03 · Vacation Activities *(Javier)*** — `WorksWheel` (2D Ring unfolding into 3D Drum): Sagrada Familia, Park Güell, Paella & Barceloneta Beach, Museums (MNAC), La Rambla, and FC Barcelona Match.
 - **Scene 04 · Clothes to Pack *(Rosberg)*** — `RadialSpreadHero` with 7 cohesive editorial lookbook items (`Light T-Shirts`, `Shorts`, `Sunglasses`, `Light Jacket`, `Sneakers`, `Sunscreen`, `Water`) + editorial contrast overlay **`✕ Shouldn't Bring: Heavy Winter Coats`**.
-- **Scene 05 · 5-Day Budget & Closing *(Javier & Rosberg)*** — Fullscreen Bento breakdown (`$1,000` Flights · `$400` Hotels · `$350` Food/Metro/Activities → spotlight `~$1,750 USD` + `€ Euros Carry Cash`) → twilight closing **`Thank you for your attention!`**.
+- **Scene 05 · 5-Day Budget & Closing *(Javier & Rosberg)*** — Fullscreen Bento breakdown with live 1080p golden-hour flight video (`$1,000` Flights · `$400` Hotels · `$350` Food/Metro/Activities → spotlight `~$1,750 USD` + `€ Euros Carry Cash`), click any card to expand in fullscreen lightbox modal → twilight closing **`Thank you for your attention!`**.
 
 ---
 

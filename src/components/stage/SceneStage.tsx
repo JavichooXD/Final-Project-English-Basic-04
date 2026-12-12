@@ -104,8 +104,8 @@ export const SceneStage = () => {
 
   return (
     <div className="relative w-screen h-screen overflow-hidden bg-[#110F0D] select-none">
-      {/* Only the active scene is mounted to conserve GPU memory on laptops */}
-      <div className="absolute inset-0 z-0">
+      {/* Active Scene (no stacking-context z-0 so modals & closing overlay layer cleanly above HUD) */}
+      <div className="absolute inset-0">
         <ActiveComponent key={activeScene.id} ref={activeSceneRef} />
       </div>
 

@@ -92,6 +92,13 @@
   will-change: transform;
 }
 
+/* Keep CesiumJS credits off the live presentation viewport (attribution maintained in README) */
+.cesium-viewer-bottom,
+.cesium-widget-credits {
+  display: none !important;
+  visibility: hidden !important;
+}
+
 /* Custom warm scrollbar for teleprompter drawer */
 ::-webkit-scrollbar {
   width: 6px;

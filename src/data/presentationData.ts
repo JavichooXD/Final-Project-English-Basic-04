@@ -136,7 +136,7 @@ export const SCENE3_ACTIVITIES = [
   { title: 'Paella & Beach', subtitle: 'Barceloneta Coast' },
   { title: 'Museums', subtitle: 'Art & Catalan Culture' },
   { title: 'La Rambla', subtitle: 'Local Souvenirs' },
-  { title: 'FC Barcelona', subtitle: 'Live Soccer Match' },
+  { title: 'FC Barcelona', subtitle: 'Live Football Match' },
 ];
 
 export const SCENE4_PACKING_ITEMS = [
