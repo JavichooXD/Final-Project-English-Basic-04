@@ -62,12 +62,16 @@ export const EarthStage: React.FC = () => {
         }}
       />
 
-      {/* Atmospheric warm fade during dive-in transition */}
+      {/* Atmospheric warm fade during dive-in transition (timed to let Google 3D Barcelona shine!) */}
       <motion.div
         className="pointer-events-none absolute inset-0 z-30 bg-[#110F0D]"
         initial={{ opacity: 0 }}
         animate={{ opacity: isFlyingIn ? 1 : 0 }}
-        transition={{ duration: 0.75, delay: isFlyingIn ? 1.85 : 0, ease: [0.22, 1, 0.36, 1] }}
+        transition={{
+          duration: 0.75,
+          delay: isFlyingIn ? (useCesium ? 4.0 : 1.85) : 0,
+          ease: [0.22, 1, 0.36, 1],
+        }}
       />
 
       {/* Top Editorial Bar */}
